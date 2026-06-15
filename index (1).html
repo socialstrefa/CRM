@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Strefa CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --radius:8px;--radius-lg:12px;
+  --accent:#2563eb;--accent-dark:#1d4ed8;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+  --text:#f0f0ee;--text2:#aaa;--text3:#666;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;font-size:14px}
+.topbar{background:var(--bg);border-bottom:0.5px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px}
+.logo{font-size:16px;font-weight:600;letter-spacing:-0.3px}.logo span{color:var(--accent)}
+.tabs{display:flex;gap:2px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);padding:3px}
+.tab{padding:5px 14px;border-radius:6px;border:none;background:transparent;cursor:pointer;font-size:13px;color:var(--text2);font-family:inherit;display:flex;align-items:center;gap:5px;transition:all 0.15s}
+.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
+.tab:hover:not(.active){background:var(--bg2)}
+.content{padding:1.25rem 1.5rem;max-width:1280px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+.stat-val{font-size:24px;font-weight:600;line-height:1}
+.stat-val.accent{color:var(--accent)}
+.stat-val.green{color:#059669}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{padding:7px 11px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.toolbar input{flex:1;min-width:160px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--accent)}
+.btn{padding:7px 14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:13px;color:var(--text);font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.danger{border-color:#dc2626;color:#dc2626}
+.btn.danger:hover{background:rgba(220,38,38,0.08)}
+.view-toggle .btn{padding:7px 10px}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media(max-width:980px){.kanban{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kanban{grid-template-columns:1fr}}
+.col{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:10px;max-height:75vh;overflow-y:auto}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;position:sticky;top:0;background:var(--bg2);padding-bottom:4px}
+.col-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2)}
+.col-count{background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;padding:1px 8px;font-size:11px;color:var(--text2)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s,transform 0.1s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card:last-child{margin-bottom:0}
+.card-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.card-loc{font-size:11px;color:var(--text3);margin-bottom:7px;display:flex;align-items:flex-start;gap:3px}
+.card-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;background:var(--bg3);color:var(--text2)}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:0.2px}
+.badge-cold{background:#dbeafe;color:#1e40af}
+.badge-test{background:#fef3c7;color:#92400e}
+.badge-active{background:#d1fae5;color:#065f46}
+.badge-done{background:#f3f4f6;color:#4b5563}
+.card-amount{font-size:11px;color:#059669;font-weight:600;margin-left:auto}
+.list-wrap{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:auto}
+.list-table{width:100%;border-collapse:collapse;font-size:13px}
+.list-table th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;color:var(--text2);border-bottom:0.5px solid var(--border);background:var(--bg2);text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap}
+.list-table td{padding:10px 14px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+.list-table tr:last-child td{border-bottom:none}
+.list-table tbody tr{cursor:pointer;transition:background 0.1s}
+.list-table tbody tr:hover td{background:var(--bg2)}
+.leads-grid{display:grid;gap:8px}
+.lead-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px}
+.lead-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.lead-meta{font-size:11px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lead-note{font-size:11px;color:var(--text3);margin-top:5px;font-style:italic}
+.lead-status{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.ls-new{background:#dbeafe;color:#1e40af}
+.ls-called{background:#fef3c7;color:#92400e}
+.ls-ok{background:#d1fae5;color:#065f46}
+.ls-bad{background:#fee2e2;color:#991b1b}
+.lead-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lead-date{font-size:10px;color:var(--text3)}
+.mini-select{font-size:11px;padding:3px 6px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:1.25rem}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 11px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color 0.15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
+.form-row textarea{resize:vertical;min-height:60px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.detail-overlay.open{display:flex}
+.detail-panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.detail-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem;gap:8px}
+.detail-header h3{font-size:17px;font-weight:600}
+.detail-sub{font-size:12px;color:var(--text2);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.detail-section{margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.detail-section-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px;gap:12px}
+.detail-row:last-of-type{border-bottom:none}
+.detail-key{color:var(--text2);white-space:nowrap}
+.detail-val{text-align:right}
+.detail-actions{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;justify-content:flex-end}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text2)}
+.empty-state i{font-size:32px;display:block;margin-bottom:8px;opacity:0.3}
+.empty-state p{font-size:13px}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--radius);font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
+.bar-label{width:130px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:18px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:4px}
+.bar-val{width:80px;text-align:right;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span>Social Strefa</span> CRM</div>
+  <div class="tabs">
+    <button class="tab active" onclick="setView('clients')"><i class="ti ti-building"></i> Klienci</button>
+    <button class="tab" onclick="setView('leads')"><i class="ti ti-users"></i> Leady</button>
+    <button class="tab" onclick="setView('analytics')"><i class="ti ti-chart-bar"></i> Analiza</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="stats" id="stats"></div>
+
+  <div id="clients-view">
+    <div class="toolbar">
+      <input type="text" id="search-clients" placeholder="Szukaj klienta, terenu..." oninput="renderClients()">
+      <select id="filter-status" onchange="renderClients()">
+        <option value="">Wszystkie statusy</option>
+        <option value="cold">Do kontaktu</option>
+        <option value="test">Kampania testowa</option>
+        <option value="active">Aktywna wsp\u00f3\u0142praca</option>
+        <option value="done">Zako\u0144czony</option>
+      </select>
+      <select id="filter-nisza" onchange="renderClients()"><option value="">Wszystkie nisze</option></select>
+      <select id="filter-month" onchange="renderClients()"><option value="">Wszystkie miesi\u0105ce</option></select>
+      <div class="view-toggle" style="display:flex;gap:4px">
+        <button class="btn" onclick="setClientView('kanban')" title="Kanban"><i class="ti ti-layout-kanban"></i></button>
+        <button class="btn" onclick="setClientView('list')" title="Lista"><i class="ti ti-list"></i></button>
+      </div>
+      <button class="btn primary" onclick="openAddClient()"><i class="ti ti-plus"></i> Dodaj</button>
+    </div>
+    <div id="clients-content"></div>
+  </div>
+
+  <div id="leads-view" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="search-leads" placeholder="Szukaj leada..." oninput="renderLeads()">
+      <select id="filter-lead-status" onchange="renderLeads()">
+        <option value="">Wszystkie statusy</option>
+        <option value="new">Nowy</option>
+        <option value="called">Zadzwoniono</option>
+        <option value="ok">Zakwalifikowany</option>
+        <option value="bad">Odrzucony</option>
+      </select>
+      <select id="filter-lead-client" onchange="renderLeads()"><option value="">Wszyscy klienci</option></select>
+      <button class="btn primary" onclick="openAddLead()"><i class="ti ti-plus"></i> Dodaj leada</button>
+    </div>
+    <div id="leads-content"></div>
+  </div>
+
+  <div id="analytics-view" style="display:none">
+    <div id="analytics-content"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-client-modal">
+  <div class="modal">
+    <h3 id="client-modal-title">Nowy klient</h3>
+    <div class="form-row"><label>Nazwa / imi\u0119 i nazwisko *</label><input id="f-name" type="text"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Teren (woj./powiat)</label><input id="f-loc" type="text"></div>
+      <div class="form-row"><label>Telefon</label><input id="f-phone" type="tel"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Nisza / na co</label><input id="f-nisza" type="text" placeholder="np. \u015awiadczenia ZUS"></div>
+      <div class="form-row"><label>\u0179r\u00f3d\u0142o</label><input id="f-skad" type="text" placeholder="np. POLECENIE"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Status</label>
+        <select id="f-status">
+          <option value="cold">Do kontaktu</option>
+          <option value="test">Kampania testowa</option>
+          <option value="active">Aktywna wsp\u00f3\u0142praca</option>
+          <option value="done">Zako\u0144czony</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Bud\u017cet testowy (z\u0142)</label><input id="f-budzet" type="number"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Warto\u015b\u0107 umowy (z\u0142)</label><input id="f-amount" type="number"></div>
+      <div class="form-row"><label>Miesi\u0105c</label><input id="f-month" type="text" placeholder="np. Czerwiec"></div>
+    </div>
+    <div class="form-row"><label>Notatka</label><textarea id="f-note"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-client-modal')">Anuluj</button>
+      <button class="btn primary" onclick="saveClient()">Zapisz</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-lead-modal">
+  <div class="modal">
+    <h3>Nowy lead</h3>
+    <div class="form-row"><label>Imi\u0119 i nazwisko *</label><input id="lf-name" type="text"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Telefon</label><input id="lf-phone" type="tel"></div>
+      <div class="form-row"><label>Miejscowo\u015b\u0107</label><input id="lf-loc" type="text"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Kampania / klient</label><select id="lf-client"></select></div>
+      <div class="form-row"><label>Koszt leada (z\u0142)</label><input id="lf-cost" type="number"></div>
+    </div>
+    <div class="form-row"><label>Status</label>
+      <select id="lf-status"><option value="new">Nowy</option><option value="called">Zadzwoniono</option><option value="ok">Zakwalifikowany</option><option value="bad">Odrzucony</option></select>
+    </div>
+    <div class="form-row"><label>Notatka</label><textarea id="lf-note"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-lead-modal')">Anuluj</button>
+      <button class="btn primary" onclick="saveLead()">Zapisz</button>
+    </div>
+  </div>
+</div>
+
+<div class="detail-overlay" id="detail-overlay"><div class="detail-panel" id="detail-panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED_CLIENTS = [{"id": 1, "name": "Wojciech Skotnicki", "loc": "Powiat Strzyżowski/Krosnieński", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-05"}, {"id": 2, "name": "PGEM", "loc": "Powiat Stargardzki/Zamojski", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 1600, "month": "Czerwiec", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-06-05"}, {"id": 3, "name": "Adam Szafarz", "loc": "Powiat Ropczycko-Sędziszowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 4, "name": "Karol Bajak", "loc": "Powiat Dębicki", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 5, "name": "Daniel Mistecki", "loc": "Powiat Leski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 6, "name": "Bartek Bożek", "loc": "Tarnów", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 7, "name": "David Stachyra", "loc": "Rzeszów", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 8, "name": "Michał Rużniak", "loc": "Toruń", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 9, "name": "Marek Woleński", "loc": "Powiat Nyski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 10, "name": "Jakub Kustosz", "loc": "zachodniopomorskie pomorskie warmińsko-mazurskie podlaskie mazowieckie", "phone": "", "status": "test", "amount": 0, "produkt": "Pompy Ciepła", "skad": "POLECENIE", "budzet": 2100, "month": "Czerwiec", "note": "Nisza: Pompy Ciepła · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 11, "name": "Sun Nova", "loc": "Powiat Bielski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 12, "name": "Michał Kurkowski", "loc": "Powiat Malborski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 13, "name": "Jakub Jakubowski", "loc": "Powiat Wrocławski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Czerwiec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-06-12"}, {"id": 14, "name": "Ignacy Szuplewski", "loc": "Powiat Włodawski", "phone": "", "status": "active", "amount": 2700, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 15, "name": "Maciej Stopczyński", "loc": "Powiat Olkuski", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 16, "name": "Bartosz Rysz", "loc": "Kraków Północ (Zielonki)", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE · Pierdolił coś ze ktos ma jego leady. Jebać go", "date": "2026-05-08"}, {"id": 17, "name": "Grzegorz Siekierski", "loc": "Powiat Wołomiński", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 18, "name": "Patryk Maciejewski", "loc": "Łomża", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 19, "name": "Damian Lepiarz", "loc": "Powiat Starachowicki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 0, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 20, "name": "Łukasz Sadowski", "loc": "Powiat Złotoryjski", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 250, "month": "Maj", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 21, "name": "Lukasz Burliga", "loc": "Woj. Lubelskie, Slaskie i Podkarpackie", "phone": "", "status": "test", "amount": 0, "produkt": "Dotacja", "skad": "POLECENIE", "budzet": 1500, "month": "Maj", "note": "Nisza: Dotacja · Źródło: POLECENIE · 3300zł?", "date": "2026-05-08"}, {"id": 22, "name": "Mateusz Jasłowski", "loc": "Woj. Podkarpackie", "phone": "", "status": "active", "amount": 1900, "produkt": "Dodatek prądowy", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Dodatek prądowy · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 23, "name": "Filo Energy", "loc": "Woj. Pomorskie", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 24, "name": "Filo Energy", "loc": "Powiat Chodzieski/Powiat Piski", "phone": "", "status": "active", "amount": 4000, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 1000, "month": "Maj", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 25, "name": "Paweł Burek", "loc": "Powiat Słupski", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-05-06"}, {"id": 26, "name": "Paweł Burek", "loc": "Powiat Słupski", "phone": "", "status": "test", "amount": 0, "produkt": "Wymiana pieca", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Wymiana pieca · Źródło: POLECENIE", "date": "2026-05-07"}, {"id": 27, "name": "Solar Expert", "loc": "Powiat Częstochowski/Gorzowski", "phone": "", "status": "test", "amount": 0, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 1000, "month": "Maj", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 28, "name": "Julita Sawicka", "loc": "Powiat Międzyrzecki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 29, "name": "Michał Scherle", "loc": "Powiat Poznański", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 30, "name": "Paulina Kacprzak", "loc": "Poznań", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 31, "name": "Patryk Dąbrowski", "loc": "Powiat Pruszkowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 32, "name": "Tomasz Kapusta", "loc": "Powiat Szydłowiecki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 33, "name": "Wojciech Rybko", "loc": "Powiat Zambrowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 34, "name": "Michał Lomczyk", "loc": "Powiat Chrzanowski", "phone": "", "status": "test", "amount": 0, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 35, "name": "Karolina Trojanowska", "loc": "Warszawa", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 36, "name": "Arkadiusz Markowiak", "loc": "Powiat Kartuski", "phone": "", "status": "test", "amount": 0, "produkt": "Słupy Energetyczne", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Słupy Energetyczne · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 37, "name": "Grzegorz Bobkowski", "loc": "Powiat Kościański", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 38, "name": "Gabriel Kessel", "loc": "Powiat Ostrołęcki", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-05-22"}, {"id": 39, "name": "Piotr Paczos", "loc": "Powiat Biłgorajski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 40, "name": "Patryk Gojtkowski", "loc": "Powiat Lęborski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 41, "name": "Kacper Obydziński", "loc": "Powiat Proszowicki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 42, "name": "Michał Gierczak", "loc": "Powiat Wielicki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 43, "name": "Kamil Krawczyk", "loc": "Łódź", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 44, "name": "Magdalena Pietras", "loc": "Powiat Kazimierski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Maj", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-29"}, {"id": 45, "name": "Jakub Ratajczyk", "loc": "Woj. Mazowieckie, Lodzkie", "phone": "", "status": "test", "amount": 0, "produkt": "Dotacja", "skad": "POLECENIE", "budzet": 1500, "month": "Maj", "note": "Nisza: Dotacja · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 46, "name": "Tomasz Żuchowicz", "loc": "Katowice", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 47, "name": "Krystian Celej", "loc": "Grójecki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 48, "name": "Ernest Rajca", "loc": "Buski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 49, "name": "Gosia Decesare", "loc": "Staszowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 50, "name": "Adrian Walas", "loc": "Kielecki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 51, "name": "Alan Turek", "loc": "Ostrowiecki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 52, "name": "Jakub Piekło", "loc": "Powiat Przeworski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 53, "name": "Adam Woźniak", "loc": "Powiat Zwoleński", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 54, "name": "Adam Golmont", "loc": "Powiat Grudziądzki", "phone": "", "status": "done", "amount": 0, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 55, "name": "Igor Przybysz", "loc": "Powiat Bełchatowski", "phone": "", "status": "active", "amount": 2200, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 56, "name": "Dawid Trubiłowicz", "loc": "Powiat Jaworski", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 57, "name": "Lukasz Burliga", "loc": "Woj. Mazowieckei", "phone": "", "status": "test", "amount": 0, "produkt": "Dotacja", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Dotacja · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 58, "name": "Iwona Szyszka", "loc": "Powiat Międyrzecki (Woj. Lubuskie)", "phone": "", "status": "done", "amount": 0, "produkt": "Wymiana pieca", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Wymiana pieca · Źródło: POLECENIE", "date": "2026-04-10"}, {"id": 59, "name": "Monika Chabora", "loc": "Powiat Opolski (Woj. lubelskie)", "phone": "", "status": "active", "amount": 1900, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 60, "name": "Przemek Arendarczyk", "loc": "Powiat Myślenicki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 61, "name": "Przemek Furman", "loc": "Racibórz", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 62, "name": "Kamil Sidorowicz", "loc": "Białystok", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 63, "name": "Karol Klencner", "loc": "Powiat Krakowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 64, "name": "Karol Zieliński", "loc": "Woj. Swietokrzyskie", "phone": "", "status": "active", "amount": 8000, "produkt": "Dzierzawa gruntów", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Dzierzawa gruntów · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 65, "name": "Paweł Welfel", "loc": "Powiat Pabianicki", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 66, "name": "Kamil Opaska", "loc": "Lódź", "phone": "", "status": "active", "amount": 3000, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 67, "name": "Slawek Sieradzki", "loc": "Powiat Wrzesiński", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE · Kontakt 19.05", "date": "2026-04-17"}, {"id": 68, "name": "Patryk Baran", "loc": "Powiat Rzeszowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE · Czekasz na rozliczenie z Votum. Dzwonic koncem miesiaca", "date": "2026-04-17"}, {"id": 69, "name": "Sebastian Stasiński", "loc": "Powiat Szamotulski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 70, "name": "Damian Lepierz", "loc": "Powiat Opatowski", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 71, "name": "Inventi Energy", "loc": "Powiat Oławski", "phone": "", "status": "done", "amount": 0, "produkt": "Dodatek prądowy", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Dodatek prądowy · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 72, "name": "Lukasz Sadowski", "loc": "Powiat Karkonoski", "phone": "", "status": "test", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 73, "name": "Mateusz Banka", "loc": "Powiat Niżański", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 74, "name": "Tomasz Zalas", "loc": "Powiat Wejcherowski", "phone": "", "status": "done", "amount": 0, "produkt": "Słupy Energetyczne", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Słupy Energetyczne · Źródło: POLECENIE", "date": "2026-04-17"}, {"id": 75, "name": "Mikołaj Wiśniewski", "loc": "Poznań", "phone": "", "status": "test", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-04"}, {"id": 76, "name": "Alan Lepiarz", "loc": "Powiat Krakowski", "phone": "", "status": "active", "amount": 1900, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 800, "month": "Kwiecień", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-05-05"}, {"id": 77, "name": "Marcin Sagan", "loc": "Kraków", "phone": "", "status": "test", "amount": 0, "produkt": "Słupy Energetyczne", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Słupy Energetyczne · Źródło: POLECENIE", "date": "2026-05-06"}, {"id": 78, "name": "Nortmar", "loc": "Powiat Brzozowski", "phone": "", "status": "active", "amount": 11000, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 500, "month": "Kwiecień", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-05-08"}, {"id": 79, "name": "Tomasz Jakubas", "loc": "Powiat Oławski", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Marzec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-06"}, {"id": 80, "name": "Teresa Miroszewska-Sobańska", "loc": "Powiat Wolsztyński", "phone": "", "status": "active", "amount": 4200, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Marzec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-06"}, {"id": 81, "name": "Lucjan Pilz", "loc": "Powiat Leżajski", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Marzec", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-04-06"}, {"id": 82, "name": "Przemysław Bębnik", "loc": "Powiat Goleniowski, Ełcki, Kartuski", "phone": "", "status": "done", "amount": 0, "produkt": "Dodatek prądowy", "skad": "FB ADS", "budzet": 1200, "month": "Marzec", "note": "Nisza: Dodatek prądowy · Źródło: FB ADS", "date": "2026-04-06"}, {"id": 83, "name": "Maciej Kołodziejczyk", "loc": "Powiat Pruszkowski/Warszawa", "phone": "", "status": "done", "amount": 0, "produkt": "Słupy Energetyczne", "skad": "POLECENIE", "budzet": 1000, "month": "Marzec", "note": "Nisza: Słupy Energetyczne · Źródło: POLECENIE", "date": "2026-04-06"}, {"id": 84, "name": "Michał Pasek", "loc": "Powiat Będziński", "phone": "", "status": "active", "amount": 3000, "produkt": "Swiadzenia ZUS", "skad": "FB ADS", "budzet": 500, "month": "Marzec", "note": "Nisza: Swiadzenia ZUS · Źródło: FB ADS", "date": "2026-04-06"}, {"id": 85, "name": "Janek Michniak", "loc": "Kraków", "phone": "", "status": "active", "amount": 3000, "produkt": "Swiadzenia ZUS", "skad": "FB ADS", "budzet": 500, "month": "Marzec", "note": "Nisza: Swiadzenia ZUS · Źródło: FB ADS", "date": "2026-04-06"}, {"id": 86, "name": "Kamil Walecki", "loc": "Powiat Wrzesiński", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 87, "name": "Lukasz Burliga", "loc": "Powiat Wysokomazowiecki", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 88, "name": "Filip Ciura", "loc": "Powiat Dębicki", "phone": "", "status": "done", "amount": 0, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 89, "name": "Kacper Leszczyński", "loc": "Powiat Pruszkowski", "phone": "", "status": "active", "amount": 1900, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 90, "name": "Patryk Cieślak", "loc": "Powiat Gostyniński", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 91, "name": "Mateusz Guściora", "loc": "Powiat Rzeszowski", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 92, "name": "Michał Dróżdż", "loc": "Powiat Poznański", "phone": "", "status": "active", "amount": 1000, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 93, "name": "Oskar Miszczak", "loc": "Łódź", "phone": "", "status": "active", "amount": 3000, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 94, "name": "Radosław Nakonieczny", "loc": "Powiat Kolbuszowski", "phone": "", "status": "active", "amount": 1500, "produkt": "Swiadzenia ZUS", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Swiadzenia ZUS · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 95, "name": "Bartek Pieniak", "loc": "Powiat Toruński", "phone": "", "status": "done", "amount": 0, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 500, "month": "Luty", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 96, "name": "Konrad Malina", "loc": "Powiat Tarnowski", "phone": "", "status": "active", "amount": 1500, "produkt": "Czyste Powietrze", "skad": "FB ADS", "budzet": 400, "month": "Luty", "note": "Nisza: Czyste Powietrze · Źródło: FB ADS", "date": "2026-01-09"}, {"id": 97, "name": "Hymon", "loc": "Powiat Starachowicki, Rzeszowski i Łańcucki", "phone": "", "status": "done", "amount": 0, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 1200, "month": "Luty", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 98, "name": "OZE Electra", "loc": "Woj. Mazowieckie", "phone": "", "status": "active", "amount": 1000, "produkt": "Magazyny energii", "skad": "POLECENIE", "budzet": 1000, "month": "Styczeń", "note": "Nisza: Magazyny energii · Źródło: POLECENIE", "date": "2026-01-09"}, {"id": 99, "name": "Michał Iwanicki", "loc": "Pow. Koszaliński", "phone": "", "status": "active", "amount": 2400, "produkt": "Czyste Powietrze", "skad": "POLECENIE", "budzet": 400, "month": "Styczeń", "note": "Nisza: Czyste Powietrze · Źródło: POLECENIE", "date": "2026-01-09"}];
+
+const STATUS={cold:{label:'Do kontaktu',badge:'badge-cold'},test:{label:'Kampania testowa',badge:'badge-test'},active:{label:'Aktywna wsp\u00f3\u0142praca',badge:'badge-active'},done:{label:'Zako\u0144czony',badge:'badge-done'}};
+const LEAD_STATUS={new:{label:'Nowy',cls:'ls-new'},called:{label:'Zadzwoniono',cls:'ls-called'},ok:{label:'Zakwalifikowany',cls:'ls-ok'},bad:{label:'Odrzucony',cls:'ls-bad'}};
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+let clients=load('ss_clients',SEED_CLIENTS);
+let leads=load('ss_leads',[]);
+let nextCid=load('ss_nextCid',Math.max(0,...clients.map(c=>c.id))+1);
+let nextLid=load('ss_nextLid',1);
+let clientView='kanban',editingCid=null;
+
+function persist(){save('ss_clients',clients);save('ss_leads',leads);save('ss_nextCid',nextCid);save('ss_nextLid',nextLid);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function fmt(n){return (n||0).toLocaleString('pl-PL');}
+
+function setView(v){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['clients','leads','analytics'][i]===v));
+  document.getElementById('clients-view').style.display=v==='clients'?'':'none';
+  document.getElementById('leads-view').style.display=v==='leads'?'':'none';
+  document.getElementById('analytics-view').style.display=v==='analytics'?'':'none';
+  renderStats();
+  if(v==='clients')renderClients();else if(v==='leads')renderLeads();else renderAnalytics();
+}
+function setClientView(v){clientView=v;renderClients();}
+
+function renderStats(){
+  const active=clients.filter(c=>c.status==='active');
+  const umowy=active.reduce((s,c)=>s+(c.amount||0),0);
+  const test=clients.filter(c=>c.status==='test').length;
+  const done=clients.filter(c=>c.status==='done').length;
+  const total=clients.length;
+  const konw=total?Math.round(active.length/total*100):0;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-label">Aktywni klienci</div><div class="stat-val accent">${active.length}</div></div>
+    <div class="stat"><div class="stat-label">Suma um\u00f3w (z\u0142)</div><div class="stat-val green">${fmt(umowy)}</div></div>
+    <div class="stat"><div class="stat-label">W kampanii testowej</div><div class="stat-val">${test}</div></div>
+    <div class="stat"><div class="stat-label">Rezygnacje</div><div class="stat-val">${done}</div></div>
+    <div class="stat"><div class="stat-label">Konwersja</div><div class="stat-val">${konw}%</div></div>`;
+}
+
+function populateFilters(){
+  const nisze=[...new Set(clients.map(c=>c.produkt).filter(x=>x&&x!=='\u2014'))].sort();
+  const months=[...new Set(clients.map(c=>c.month).filter(Boolean))];
+  const fn=document.getElementById('filter-nisza'),fm=document.getElementById('filter-month');
+  const pn=fn.value,pm=fm.value;
+  fn.innerHTML='<option value="">Wszystkie nisze</option>'+nisze.map(n=>`<option value="${esc(n)}"${pn===n?' selected':''}>${esc(n)}</option>`).join('');
+  fm.innerHTML='<option value="">Wszystkie miesi\u0105ce</option>'+months.map(m=>`<option value="${esc(m)}"${pm===m?' selected':''}>${esc(m)}</option>`).join('');
+}
+
+function getFilteredClients(){
+  const q=document.getElementById('search-clients').value.toLowerCase();
+  const s=document.getElementById('filter-status').value;
+  const n=document.getElementById('filter-nisza').value;
+  const m=document.getElementById('filter-month').value;
+  return clients.filter(c=>
+    (!q||c.name.toLowerCase().includes(q)||(c.loc||'').toLowerCase().includes(q))&&
+    (!s||c.status===s)&&(!n||c.produkt===n)&&(!m||c.month===m));
+}
+
+function renderClients(){
+  populateFilters();
+  const f=getFilteredClients();
+  const el=document.getElementById('clients-content');
+  if(clientView==='kanban'){
+    el.innerHTML=`<div class="kanban">${Object.keys(STATUS).map(s=>{
+      const cards=f.filter(c=>c.status===s);
+      return `<div class="col"><div class="col-header"><span class="col-title">${STATUS[s].label}</span><span class="col-count">${cards.length}</span></div>
+      ${cards.length?cards.map(c=>`<div class="card" onclick="openDetail(${c.id})">
+        <div class="card-name">${esc(c.name)}</div>
+        <div class="card-loc"><i class="ti ti-map-pin" style="font-size:11px;margin-top:1px"></i>${esc(c.loc)}</div>
+        <div class="card-meta"><span class="pill">${esc(c.produkt||'\u2014')}</span>${c.amount?`<span class="card-amount">${fmt(c.amount)} z\u0142</span>`:''}</div>
+      </div>`).join(''):'<div style="text-align:center;padding:1.5rem 0;color:var(--text3);font-size:12px">Brak</div>'}
+      </div>`;}).join('')}</div>`;
+  }else{
+    if(!f.length){el.innerHTML='<div class="empty-state"><i class="ti ti-building-off"></i><p>Brak klient\u00f3w</p></div>';return;}
+    el.innerHTML=`<div class="list-wrap"><table class="list-table"><thead><tr><th>Nazwa</th><th>Teren</th><th>Nisza</th><th>Status</th><th>Umowa</th><th>Miesi\u0105c</th></tr></thead><tbody>${f.map(c=>`<tr onclick="openDetail(${c.id})"><td style="font-weight:500">${esc(c.name)}</td><td>${esc(c.loc)}</td><td>${esc(c.produkt||'\u2014')}</td><td><span class="badge ${STATUS[c.status].badge}">${STATUS[c.status].label}</span></td><td>${c.amount?fmt(c.amount)+' z\u0142':'\u2014'}</td><td style="color:var(--text2)">${esc(c.month||'\u2014')}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+}
+
+function renderLeads(){
+  const q=document.getElementById('search-leads').value.toLowerCase();
+  const s=document.getElementById('filter-lead-status').value;
+  const cid=document.getElementById('filter-lead-client').value;
+  const sel=document.getElementById('filter-lead-client');const prev=sel.value;
+  sel.innerHTML='<option value="">Wszyscy klienci</option>'+clients.map(c=>`<option value="${c.id}"${prev==c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+  const f=leads.filter(l=>(!q||l.name.toLowerCase().includes(q)||(l.loc||'').toLowerCase().includes(q))&&(!s||l.status===s)&&(!cid||l.clientId==cid));
+  const el=document.getElementById('leads-content');
+  if(!f.length){el.innerHTML='<div class="empty-state"><i class="ti ti-user-plus"></i><p>Brak lead\u00f3w. Dodaj pierwszego leada z kampanii Meta Ads.</p></div>';return;}
+  el.innerHTML=`<div class="leads-grid">${f.map(l=>{const cl=clients.find(c=>c.id===l.clientId);return `<div class="lead-card"><div><div class="lead-name">${esc(l.name)}</div><div class="lead-meta"><span><i class="ti ti-phone" style="font-size:11px"></i> ${esc(l.phone)}</span><span>\u00b7</span><span><i class="ti ti-map-pin" style="font-size:11px"></i> ${esc(l.loc)}</span><span>\u00b7</span><span>${cl?esc(cl.name):'\u2014'}</span><span>\u00b7</span><span>Koszt: ${l.cost} z\u0142</span></div>${l.note?`<div class="lead-note">${esc(l.note)}</div>`:''}</div><div class="lead-actions"><span class="lead-status ${LEAD_STATUS[l.status].cls}">${LEAD_STATUS[l.status].label}</span><span class="lead-date">${l.date}</span><select class="mini-select" onchange="changeLeadStatus(${l.id},this.value)">${Object.entries(LEAD_STATUS).map(([k,v])=>`<option value="${k}"${l.status===k?' selected':''}>${v.label}</option>`).join('')}</select></div></div>`;}).join('')}</div>`;
+}
+function changeLeadStatus(id,s){const l=leads.find(x=>x.id===id);if(l){l.status=s;persist();renderStats();renderLeads();}}
+
+function renderAnalytics(){
+  const nisze={};clients.forEach(c=>{const n=c.produkt||'\u2014';if(!nisze[n])nisze[n]={t:0,a:0};nisze[n].t++;if(c.status==='active')nisze[n].a++;});
+  const byNisza=Object.entries(nisze).sort((a,b)=>b[1].t-a[1].t);
+  const maxN=Math.max(...byNisza.map(x=>x[1].t),1);
+  const months={};clients.forEach(c=>{const m=c.month||'\u2014';if(!months[m])months[m]={t:0,umowy:0};months[m].t++;months[m].umowy+=(c.amount||0);});
+  const ord=['Stycze\u0144','Luty','Marzec','Kwiecie\u0144','Maj','Czerwiec'];
+  const byMonth=Object.entries(months).sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
+  const maxM=Math.max(...byMonth.map(x=>x[1].t),1);
+  const totalUmowy=clients.filter(c=>c.status==='active').reduce((s,c)=>s+(c.amount||0),0);
+  const avgUmowa=clients.filter(c=>c.status==='active'&&c.amount).length?Math.round(totalUmowy/clients.filter(c=>c.status==='active'&&c.amount).length):0;
+  document.getElementById('analytics-content').innerHTML=`
+  <div class="list-wrap" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="detail-section-title" style="margin-bottom:12px">Klienci wg niszy</div>
+    ${byNisza.map(([n,d])=>`<div class="bar-row"><span class="bar-label">${esc(n)}</span><div class="bar-track"><div class="bar-fill" style="width:${d.t/maxN*100}%"></div></div><span class="bar-val">${d.t} (${d.a} \u2713)</span></div>`).join('')}
+  </div>
+  <div class="list-wrap" style="padding:1.25rem">
+    <div class="detail-section-title" style="margin-bottom:12px">Wg miesi\u0105ca \u00b7 \u015brednia umowa: ${fmt(avgUmowa)} z\u0142</div>
+    ${byMonth.map(([m,d])=>`<div class="bar-row"><span class="bar-label">${esc(m)}</span><div class="bar-track"><div class="bar-fill" style="width:${d.t/maxM*100}%"></div></div><span class="bar-val">${d.t} \u00b7 ${fmt(d.umowy)}z\u0142</span></div>`).join('')}
+  </div>`;
+}
+
+function openDetail(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const cl=leads.filter(l=>l.clientId===id);
+  document.getElementById('detail-panel').innerHTML=`
+    <div class="detail-header"><div><h3>${esc(c.name)}</h3><div class="detail-sub"><span><i class="ti ti-map-pin" style="font-size:11px"></i> ${esc(c.loc)}</span>${c.phone?`<span><i class="ti ti-phone" style="font-size:11px"></i> ${esc(c.phone)}</span>`:''}</div></div><button class="btn" onclick="closeDetail()" style="padding:5px 9px"><i class="ti ti-x"></i></button></div>
+    <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge ${STATUS[c.status].badge}">${STATUS[c.status].label}</span></span></div>
+    <div class="detail-row"><span class="detail-key">Nisza</span><span class="detail-val">${esc(c.produkt||'\u2014')}</span></div>
+    <div class="detail-row"><span class="detail-key">\u0179r\u00f3d\u0142o</span><span class="detail-val">${esc(c.skad||'\u2014')}</span></div>
+    <div class="detail-row"><span class="detail-key">Bud\u017cet testowy</span><span class="detail-val">${c.budzet?fmt(c.budzet)+' z\u0142':'\u2014'}</span></div>
+    <div class="detail-row"><span class="detail-key">Warto\u015b\u0107 umowy</span><span class="detail-val">${c.amount?fmt(c.amount)+' z\u0142':'\u2014'}</span></div>
+    <div class="detail-row"><span class="detail-key">Miesi\u0105c / data</span><span class="detail-val" style="color:var(--text2)">${esc(c.month||'')} ${c.date||''}</span></div>
+    <div class="detail-section"><div class="detail-section-title">Zmie\u0144 status</div>
+      <select style="width:100%;padding:7px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px" onchange="changeClientStatus(${c.id},this.value)">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v.label}</option>`).join('')}</select></div>
+    <div class="detail-section"><div class="detail-section-title">Notatka</div>
+      <textarea id="detail-note" style="width:100%;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;resize:vertical;min-height:70px;line-height:1.5">${esc(c.note||'')}</textarea></div>
+    <div class="detail-actions"><button class="btn danger" onclick="deleteClient(${c.id})"><i class="ti ti-trash"></i> Usu\u0144</button><button class="btn" onclick="openEditClient(${c.id})"><i class="ti ti-edit"></i> Edytuj</button><button class="btn primary" onclick="saveDetailNote(${c.id})"><i class="ti ti-device-floppy"></i> Zapisz notatk\u0119</button></div>
+    ${cl.length?`<div class="detail-section"><div class="detail-section-title">Leady (${cl.length})</div>${cl.map(l=>`<div class="detail-row"><span>${esc(l.name)} \u00b7 ${esc(l.loc)}</span><span class="lead-status ${LEAD_STATUS[l.status].cls}">${LEAD_STATUS[l.status].label}</span></div>`).join('')}</div>`:''}`;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');}
+function changeClientStatus(id,s){const c=clients.find(x=>x.id===id);if(c){c.status=s;persist();renderStats();renderClients();toast('Status zaktualizowany');}}
+function saveDetailNote(id){const c=clients.find(x=>x.id===id);if(c){c.note=document.getElementById('detail-note').value;persist();toast('Notatka zapisana');}}
+function deleteClient(id){if(!confirm('Usun\u0105\u0107 tego klienta?'))return;clients=clients.filter(x=>x.id!==id);persist();closeDetail();renderStats();renderClients();toast('Usuni\u0119to');}
+
+function openAddClient(){editingCid=null;document.getElementById('client-modal-title').textContent='Nowy klient';['f-name','f-loc','f-phone','f-nisza','f-skad','f-budzet','f-amount','f-month','f-note'].forEach(i=>document.getElementById(i).value='');document.getElementById('f-status').value='cold';document.getElementById('add-client-modal').classList.add('open');}
+function openEditClient(id){const c=clients.find(x=>x.id===id);if(!c)return;editingCid=id;document.getElementById('client-modal-title').textContent='Edytuj klienta';document.getElementById('f-name').value=c.name;document.getElementById('f-loc').value=c.loc||'';document.getElementById('f-phone').value=c.phone||'';document.getElementById('f-nisza').value=c.produkt||'';document.getElementById('f-skad').value=c.skad||'';document.getElementById('f-budzet').value=c.budzet||'';document.getElementById('f-amount').value=c.amount||'';document.getElementById('f-month').value=c.month||'';document.getElementById('f-status').value=c.status;document.getElementById('f-note').value=c.note||'';closeDetail();document.getElementById('add-client-modal').classList.add('open');}
+function saveClient(){const name=document.getElementById('f-name').value.trim();if(!name){alert('Podaj nazw\u0119');return;}const data={name,loc:document.getElementById('f-loc').value.trim()||'\u2014',phone:document.getElementById('f-phone').value.trim(),produkt:document.getElementById('f-nisza').value.trim()||'\u2014',skad:document.getElementById('f-skad').value.trim()||'\u2014',budzet:parseInt(document.getElementById('f-budzet').value)||0,amount:parseInt(document.getElementById('f-amount').value)||0,month:document.getElementById('f-month').value.trim(),status:document.getElementById('f-status').value,note:document.getElementById('f-note').value.trim()};if(editingCid){Object.assign(clients.find(x=>x.id===editingCid),data);toast('Zaktualizowano');}else{clients.push({id:nextCid++,date:new Date().toISOString().slice(0,10),...data});toast('Dodano klienta');}persist();closeModal('add-client-modal');renderStats();renderClients();}
+function openAddLead(){document.getElementById('lf-client').innerHTML=clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');['lf-name','lf-phone','lf-loc','lf-cost','lf-note'].forEach(i=>document.getElementById(i).value='');document.getElementById('lf-status').value='new';document.getElementById('add-lead-modal').classList.add('open');}
+function saveLead(){const name=document.getElementById('lf-name').value.trim();if(!name){alert('Podaj imi\u0119 i nazwisko');return;}leads.push({id:nextLid++,name,phone:document.getElementById('lf-phone').value.trim()||'\u2014',loc:document.getElementById('lf-loc').value.trim()||'\u2014',clientId:parseInt(document.getElementById('lf-client').value),cost:parseInt(document.getElementById('lf-cost').value)||0,status:document.getElementById('lf-status').value,note:document.getElementById('lf-note').value.trim(),date:new Date().toISOString().slice(0,10)});persist();closeModal('add-lead-modal');renderStats();renderLeads();toast('Dodano leada');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+['detail-overlay','add-client-modal','add-lead-modal'].forEach(id=>document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closeModal('add-client-modal');closeModal('add-lead-modal');}});
+
+renderStats();renderClients();
+</script>
+</body>
+</html>

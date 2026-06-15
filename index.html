@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluo Solar CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --radius:8px;--radius-lg:12px;
+  --orange:#e67e22;--orange-dark:#cf6d17;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+  --text:#f0f0ee;--text2:#aaa;--text3:#666;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;font-size:14px}
+.topbar{background:var(--bg);border-bottom:0.5px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:50}
+.logo{font-size:16px;font-weight:600;letter-spacing:-0.3px}.logo span{color:var(--orange)}
+.tabs{display:flex;gap:2px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);padding:3px}
+.tab{padding:5px 14px;border-radius:6px;border:none;background:transparent;cursor:pointer;font-size:13px;color:var(--text2);font-family:inherit;display:flex;align-items:center;gap:5px;transition:all 0.15s}
+.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
+.tab:hover:not(.active){background:var(--bg2)}
+.content{padding:1.25rem 1.5rem;max-width:1200px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+.stat-val{font-size:24px;font-weight:600;line-height:1}
+.stat-val.orange{color:var(--orange)}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{padding:7px 11px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.toolbar input{flex:1;min-width:180px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--orange)}
+.btn{padding:7px 14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:13px;color:var(--text);font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.98)}
+.btn.primary{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn.primary:hover{background:var(--orange-dark)}
+.btn.danger{border-color:#e53e3e;color:#e53e3e}
+.btn.danger:hover{background:#fff5f5}
+.view-toggle .btn{padding:7px 10px}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.kanban{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.kanban{grid-template-columns:1fr}}
+.col{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:10px}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.col-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2)}
+.col-count{background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;padding:1px 8px;font-size:11px;color:var(--text2)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s,transform 0.1s}
+.card:hover{border-color:var(--orange);transform:translateY(-1px)}
+.card:last-child{margin-bottom:0}
+.card-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.card-loc{font-size:11px;color:var(--text3);margin-bottom:7px;display:flex;align-items:center;gap:3px}
+.card-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:0.2px}
+.badge-cold{background:#dbeafe;color:#1e40af}
+.badge-test{background:#fef3c7;color:#92400e}
+.badge-active{background:#d1fae5;color:#065f46}
+.badge-done{background:#f3f4f6;color:#4b5563}
+.card-amount{font-size:11px;color:var(--text2);margin-left:auto}
+.list-wrap{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.list-table{width:100%;border-collapse:collapse;font-size:13px}
+.list-table th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;color:var(--text2);border-bottom:0.5px solid var(--border);background:var(--bg2);text-transform:uppercase;letter-spacing:0.4px}
+.list-table td{padding:10px 14px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+.list-table tr:last-child td{border-bottom:none}
+.list-table tbody tr{cursor:pointer;transition:background 0.1s}
+.list-table tbody tr:hover td{background:var(--bg2)}
+.leads-grid{display:grid;gap:8px}
+.lead-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px}
+.lead-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.lead-meta{font-size:11px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lead-meta span{display:flex;align-items:center;gap:3px}
+.lead-note{font-size:11px;color:var(--text3);margin-top:5px;font-style:italic}
+.lead-status{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.ls-new{background:#dbeafe;color:#1e40af}
+.ls-called{background:#fef3c7;color:#92400e}
+.ls-ok{background:#d1fae5;color:#065f46}
+.ls-bad{background:#fee2e2;color:#991b1b}
+.lead-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.lead-date{font-size:10px;color:var(--text3)}
+.mini-select{font-size:11px;padding:3px 6px;border:0.5px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:440px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:1.25rem}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 11px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color 0.15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--orange)}
+.form-row textarea{resize:vertical;min-height:70px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.detail-overlay.open{display:flex}
+.detail-panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.detail-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem}
+.detail-header h3{font-size:17px;font-weight:600}
+.detail-sub{font-size:12px;color:var(--text2);margin-top:2px;display:flex;gap:10px}
+.detail-section{margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.detail-section-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.detail-row:last-of-type{border-bottom:none}
+.detail-key{color:var(--text2)}
+.detail-actions{display:flex;gap:8px;margin-top:1rem}
+.lead-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.lead-item:last-child{border-bottom:none}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text2)}
+.empty-state i{font-size:32px;display:block;margin-bottom:8px;opacity:0.3}
+.empty-state p{font-size:13px}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--radius);font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span>Fluo</span> Solar CRM</div>
+  <div class="tabs">
+    <button class="tab active" onclick="setView('clients')"><i class="ti ti-building"></i> Klienci</button>
+    <button class="tab" onclick="setView('leads')"><i class="ti ti-users"></i> Leady</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="stats" id="stats"></div>
+
+  <!-- KLIENCI -->
+  <div id="clients-view">
+    <div class="toolbar">
+      <input type="text" id="search-clients" placeholder="Szukaj klienta..." oninput="renderClients()">
+      <select id="filter-status" onchange="renderClients()">
+        <option value="">Wszystkie statusy</option>
+        <option value="cold">Do kontaktu</option>
+        <option value="test">Kampania testowa</option>
+        <option value="active">Aktywna współpraca</option>
+        <option value="done">Zakończony</option>
+      </select>
+      <div class="view-toggle" style="display:flex;gap:4px">
+        <button class="btn" id="btn-kanban" onclick="setClientView('kanban')" title="Kanban"><i class="ti ti-layout-kanban"></i></button>
+        <button class="btn" id="btn-list" onclick="setClientView('list')" title="Lista"><i class="ti ti-list"></i></button>
+      </div>
+      <button class="btn primary" onclick="openAddClient()"><i class="ti ti-plus"></i> Dodaj klienta</button>
+    </div>
+    <div id="clients-content"></div>
+  </div>
+
+  <!-- LEADY -->
+  <div id="leads-view" style="display:none">
+    <div class="toolbar">
+      <input type="text" id="search-leads" placeholder="Szukaj leada..." oninput="renderLeads()">
+      <select id="filter-lead-status" onchange="renderLeads()">
+        <option value="">Wszystkie statusy</option>
+        <option value="new">Nowy</option>
+        <option value="called">Zadzwoniono</option>
+        <option value="ok">Zakwalifikowany</option>
+        <option value="bad">Odrzucony</option>
+      </select>
+      <select id="filter-lead-client" onchange="renderLeads()">
+        <option value="">Wszyscy klienci</option>
+      </select>
+      <button class="btn primary" onclick="openAddLead()"><i class="ti ti-plus"></i> Dodaj leada</button>
+    </div>
+    <div id="leads-content"></div>
+  </div>
+</div>
+
+<!-- Modal: Dodaj klienta -->
+<div class="modal-overlay" id="add-client-modal">
+  <div class="modal">
+    <h3 id="client-modal-title">Nowy klient</h3>
+    <div class="form-row"><label>Nazwa firmy / imię i nazwisko *</label><input id="f-name" type="text" placeholder="np. Jan Kowalski"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Powiat / miasto</label><input id="f-loc" type="text" placeholder="np. Wadowice"></div>
+      <div class="form-row"><label>Telefon</label><input id="f-phone" type="tel" placeholder="600 123 456"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Status</label>
+        <select id="f-status">
+          <option value="cold">Do kontaktu</option>
+          <option value="test">Kampania testowa</option>
+          <option value="active">Aktywna współpraca</option>
+          <option value="done">Zakończony</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Kwota miesięczna (zł)</label><input id="f-amount" type="number" placeholder="1500"></div>
+    </div>
+    <div class="form-row"><label>Notatka</label><textarea id="f-note" placeholder="Dodatkowe informacje..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-client-modal')">Anuluj</button>
+      <button class="btn primary" onclick="saveClient()">Zapisz klienta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Dodaj leada -->
+<div class="modal-overlay" id="add-lead-modal">
+  <div class="modal">
+    <h3>Nowy lead</h3>
+    <div class="form-row"><label>Imię i nazwisko *</label><input id="lf-name" type="text" placeholder="np. Anna Nowak"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Telefon</label><input id="lf-phone" type="tel" placeholder="500 987 654"></div>
+      <div class="form-row"><label>Miejscowość</label><input id="lf-loc" type="text" placeholder="np. Andrychów"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Kampania / klient</label><select id="lf-client"></select></div>
+      <div class="form-row"><label>Koszt leada (zł)</label><input id="lf-cost" type="number" placeholder="12"></div>
+    </div>
+    <div class="form-row"><label>Status</label>
+      <select id="lf-status">
+        <option value="new">Nowy</option>
+        <option value="called">Zadzwoniono</option>
+        <option value="ok">Zakwalifikowany</option>
+        <option value="bad">Odrzucony</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Notatka</label><textarea id="lf-note" placeholder="Co powiedział, zainteresowanie..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-lead-modal')">Anuluj</button>
+      <button class="btn primary" onclick="saveLead()">Zapisz leada</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel szczegółów klienta -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS = {
+  cold:{label:'Do kontaktu',badge:'badge-cold'},
+  test:{label:'Kampania testowa',badge:'badge-test'},
+  active:{label:'Aktywna współpraca',badge:'badge-active'},
+  done:{label:'Zakończony',badge:'badge-done'}
+};
+const LEAD_STATUS = {
+  new:{label:'Nowy',cls:'ls-new'},
+  called:{label:'Zadzwoniono',cls:'ls-called'},
+  ok:{label:'Zakwalifikowany',cls:'ls-ok'},
+  bad:{label:'Odrzucony',cls:'ls-bad'}
+};
+
+function load(key, def){try{return JSON.parse(localStorage.getItem(key))||def;}catch{return def;}}
+function save(key, val){localStorage.setItem(key, JSON.stringify(val));}
+
+let clients = load('fsc_clients', [
+  {id:1,name:'Firma PV Marek Nowak',loc:'Wadowice',phone:'600 111 222',status:'active',amount:1500,note:'Kampania OZE, dobry ROAS',date:'2025-03-01'},
+  {id:2,name:'Solar Dom Kraków',loc:'Kraków',phone:'601 222 333',status:'test',amount:0,note:'Kampania testowa od 2025-04-10',date:'2025-04-10'},
+  {id:3,name:'Eko Energia Sp. z o.o.',loc:'Oświęcim',phone:'602 333 444',status:'active',amount:2300,note:'Premium + dodatkowa kampania',date:'2025-02-15'},
+  {id:4,name:'Jan Kowalski – instalator',loc:'Andrychów',phone:'603 444 555',status:'cold',amount:0,note:'Poznany na targach',date:'2025-05-01'},
+  {id:5,name:'GreenWatt Sp. j.',loc:'Bielsko-Biała',phone:'604 555 666',status:'done',amount:0,note:'Zrezygnował po 2 miesiącach',date:'2025-01-10'},
+]);
+let leads = load('fsc_leads', [
+  {id:1,name:'Anna Wiśniewska',phone:'700 100 200',loc:'Wadowice',clientId:1,cost:11,status:'ok',note:'Zainteresowana, ma dom jednorodzinny',date:'2025-05-10'},
+  {id:2,name:'Tomasz Baran',phone:'700 200 300',loc:'Andrychów',clientId:1,cost:9,status:'called',note:'Oddzwonić jutro rano',date:'2025-05-12'},
+  {id:3,name:'Karolina Zając',phone:'700 300 400',loc:'Kraków',clientId:2,cost:14,status:'new',note:'',date:'2025-05-13'},
+  {id:4,name:'Paweł Dąbrowski',phone:'700 400 500',loc:'Oświęcim',clientId:3,cost:10,status:'bad',note:'Mieszka w bloku',date:'2025-05-08'},
+]);
+let nextCid = load('fsc_nextCid', 6);
+let nextLid = load('fsc_nextLid', 5);
+let currentView = 'clients';
+let clientView = 'kanban';
+let openDetailId = null;
+
+function persist(){
+  save('fsc_clients', clients);
+  save('fsc_leads', leads);
+  save('fsc_nextCid', nextCid);
+  save('fsc_nextLid', nextLid);
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function setView(v){
+  currentView = v;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&v==='clients')||(i===1&&v==='leads')));
+  document.getElementById('clients-view').style.display = v==='clients'?'':'none';
+  document.getElementById('leads-view').style.display = v==='leads'?'':'none';
+  renderStats();
+  if(v==='clients') renderClients();
+  else renderLeads();
+}
+
+function setClientView(v){
+  clientView = v;
+  renderClients();
+}
+
+function renderStats(){
+  const active = clients.filter(c=>c.status==='active');
+  const mrr = active.reduce((s,c)=>s+(c.amount||0),0);
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Klienci aktywni</div><div class="stat-val orange">${active.length}</div></div>
+    <div class="stat"><div class="stat-label">MRR (zł netto)</div><div class="stat-val">${mrr.toLocaleString('pl-PL')}</div></div>
+    <div class="stat"><div class="stat-label">Wszystkie leady</div><div class="stat-val">${leads.length}</div></div>
+    <div class="stat"><div class="stat-label">Nowe leady</div><div class="stat-val orange">${leads.filter(l=>l.status==='new').length}</div></div>
+  `;
+}
+
+function getFilteredClients(){
+  const q = document.getElementById('search-clients').value.toLowerCase();
+  const s = document.getElementById('filter-status').value;
+  return clients.filter(c=>(!q||c.name.toLowerCase().includes(q)||c.loc.toLowerCase().includes(q))&&(!s||c.status===s));
+}
+
+function renderClients(){
+  const filtered = getFilteredClients();
+  const el = document.getElementById('clients-content');
+  if(clientView==='kanban'){
+    el.innerHTML = `<div class="kanban">${Object.keys(STATUS).map(s=>{
+      const cards = filtered.filter(c=>c.status===s);
+      return `<div class="col">
+        <div class="col-header"><span class="col-title">${STATUS[s].label}</span><span class="col-count">${cards.length}</span></div>
+        ${cards.length===0?`<div style="text-align:center;padding:1.5rem 0;color:var(--text3);font-size:12px">Brak</div>`:cards.map(c=>`
+        <div class="card" onclick="openDetail(${c.id})">
+          <div class="card-name">${esc(c.name)}</div>
+          <div class="card-loc"><i class="ti ti-map-pin" style="font-size:11px"></i>${esc(c.loc)}</div>
+          <div class="card-meta">
+            <span class="badge ${STATUS[c.status].badge}">${STATUS[c.status].label}</span>
+            ${c.amount?`<span class="card-amount">${c.amount.toLocaleString('pl-PL')} zł</span>`:''}
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    if(!filtered.length){el.innerHTML='<div class="empty-state"><i class="ti ti-building-off"></i><p>Brak klientów spełniających kryteria</p></div>';return;}
+    el.innerHTML=`<div class="list-wrap"><table class="list-table">
+      <thead><tr><th>Nazwa</th><th>Lokalizacja</th><th>Telefon</th><th>Status</th><th>MRR</th><th>Data dodania</th></tr></thead>
+      <tbody>${filtered.map(c=>`<tr onclick="openDetail(${c.id})">
+        <td style="font-weight:500">${esc(c.name)}</td>
+        <td>${esc(c.loc)}</td>
+        <td>${esc(c.phone)}</td>
+        <td><span class="badge ${STATUS[c.status].badge}">${STATUS[c.status].label}</span></td>
+        <td>${c.amount?c.amount.toLocaleString('pl-PL')+' zł':'—'}</td>
+        <td style="color:var(--text2)">${c.date}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+}
+
+function renderLeads(){
+  const q = document.getElementById('search-leads').value.toLowerCase();
+  const s = document.getElementById('filter-lead-status').value;
+  const cid = document.getElementById('filter-lead-client').value;
+  const sel = document.getElementById('filter-lead-client');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Wszyscy klienci</option>'+clients.map(c=>`<option value="${c.id}"${prev==c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+  const filtered = leads.filter(l=>
+    (!q||l.name.toLowerCase().includes(q)||l.loc.toLowerCase().includes(q))&&
+    (!s||l.status===s)&&(!cid||l.clientId==cid)
+  );
+  const el = document.getElementById('leads-content');
+  if(!filtered.length){el.innerHTML='<div class="empty-state"><i class="ti ti-user-off"></i><p>Brak leadów spełniających kryteria</p></div>';return;}
+  el.innerHTML=`<div class="leads-grid">${filtered.map(l=>{
+    const cl = clients.find(c=>c.id===l.clientId);
+    return `<div class="lead-card">
+      <div>
+        <div class="lead-name">${esc(l.name)}</div>
+        <div class="lead-meta">
+          <span><i class="ti ti-phone" style="font-size:11px"></i>${esc(l.phone)}</span>
+          <span>·</span>
+          <span><i class="ti ti-map-pin" style="font-size:11px"></i>${esc(l.loc)}</span>
+          <span>·</span>
+          <span>${cl?esc(cl.name):'—'}</span>
+          <span>·</span>
+          <span>Koszt: ${l.cost} zł</span>
+        </div>
+        ${l.note?`<div class="lead-note">${esc(l.note)}</div>`:''}
+      </div>
+      <div class="lead-actions">
+        <span class="lead-status ${LEAD_STATUS[l.status].cls}">${LEAD_STATUS[l.status].label}</span>
+        <span class="lead-date">${l.date}</span>
+        <select class="mini-select" onchange="changeLeadStatus(${l.id},this.value)">
+          ${Object.entries(LEAD_STATUS).map(([k,v])=>`<option value="${k}"${l.status===k?' selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+function changeLeadStatus(id,s){
+  const l=leads.find(x=>x.id===id);
+  if(l){l.status=s;persist();renderStats();renderLeads();}
+}
+
+function openDetail(id){
+  openDetailId=id;
+  const c=clients.find(x=>x.id===id);
+  if(!c) return;
+  const cl=leads.filter(l=>l.clientId===id);
+  document.getElementById('detail-panel').innerHTML=`
+    <div class="detail-header">
+      <div>
+        <h3>${esc(c.name)}</h3>
+        <div class="detail-sub">
+          <span><i class="ti ti-map-pin" style="font-size:11px"></i> ${esc(c.loc)}</span>
+          <span><i class="ti ti-phone" style="font-size:11px"></i> ${esc(c.phone)}</span>
+        </div>
+      </div>
+      <button class="btn" onclick="closeDetail()" style="padding:5px 9px"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="detail-row"><span class="detail-key">Status</span><span><span class="badge ${STATUS[c.status].badge}">${STATUS[c.status].label}</span></span></div>
+    <div class="detail-row"><span class="detail-key">MRR</span><span>${c.amount?c.amount.toLocaleString('pl-PL')+' zł netto':'—'}</span></div>
+    <div class="detail-row"><span class="detail-key">Data dodania</span><span style="color:var(--text2)">${c.date}</span></div>
+    <div class="detail-section">
+      <div class="detail-section-title">Zmień status</div>
+      <select style="width:100%;padding:7px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px" onchange="changeClientStatus(${c.id},this.value)">
+        ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Notatka</div>
+      <textarea id="detail-note" style="width:100%;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;resize:vertical;min-height:80px;line-height:1.5">${esc(c.note||'')}</textarea>
+    </div>
+    <div class="detail-actions">
+      <button class="btn danger" onclick="deleteClient(${c.id})"><i class="ti ti-trash"></i> Usuń</button>
+      <button class="btn" onclick="openEditClient(${c.id})"><i class="ti ti-edit"></i> Edytuj</button>
+      <button class="btn primary" onclick="saveDetailNote(${c.id})"><i class="ti ti-device-floppy"></i> Zapisz notatkę</button>
+    </div>
+    ${cl.length?`<div class="detail-section">
+      <div class="detail-section-title">Leady tego klienta (${cl.length})</div>
+      ${cl.map(l=>`<div class="lead-item"><span>${esc(l.name)} · ${esc(l.loc)}</span><span class="lead-status ${LEAD_STATUS[l.status].cls}">${LEAD_STATUS[l.status].label}</span></div>`).join('')}
+    </div>`:''}
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');openDetailId=null;}
+
+function changeClientStatus(id,s){
+  const c=clients.find(x=>x.id===id);
+  if(c){c.status=s;persist();renderStats();renderClients();toast('Status zaktualizowany');}
+}
+
+function saveDetailNote(id){
+  const c=clients.find(x=>x.id===id);
+  if(c){c.note=document.getElementById('detail-note').value;persist();renderClients();toast('Notatka zapisana');}
+}
+
+function deleteClient(id){
+  if(!confirm('Usunąć tego klienta? Tej operacji nie można cofnąć.')) return;
+  clients=clients.filter(x=>x.id!==id);
+  persist();closeDetail();renderStats();renderClients();toast('Klient usunięty');
+}
+
+let editingCid = null;
+function openAddClient(){
+  editingCid=null;
+  document.getElementById('client-modal-title').textContent='Nowy klient';
+  ['f-name','f-loc','f-phone','f-amount','f-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-status').value='cold';
+  document.getElementById('add-client-modal').classList.add('open');
+}
+
+function openEditClient(id){
+  const c=clients.find(x=>x.id===id);
+  if(!c) return;
+  editingCid=id;
+  document.getElementById('client-modal-title').textContent='Edytuj klienta';
+  document.getElementById('f-name').value=c.name;
+  document.getElementById('f-loc').value=c.loc;
+  document.getElementById('f-phone').value=c.phone;
+  document.getElementById('f-status').value=c.status;
+  document.getElementById('f-amount').value=c.amount||'';
+  document.getElementById('f-note').value=c.note||'';
+  closeDetail();
+  document.getElementById('add-client-modal').classList.add('open');
+}
+
+function openAddLead(){
+  const sel=document.getElementById('lf-client');
+  sel.innerHTML=clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  ['lf-name','lf-phone','lf-loc','lf-cost','lf-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lf-status').value='new';
+  document.getElementById('add-lead-modal').classList.add('open');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function saveClient(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Podaj nazwę klienta');return;}
+  if(editingCid){
+    const c=clients.find(x=>x.id===editingCid);
+    if(c){
+      c.name=name;c.loc=document.getElementById('f-loc').value.trim()||'—';
+      c.phone=document.getElementById('f-phone').value.trim()||'—';
+      c.status=document.getElementById('f-status').value;
+      c.amount=parseInt(document.getElementById('f-amount').value)||0;
+      c.note=document.getElementById('f-note').value.trim();
+    }
+    toast('Klient zaktualizowany');
+  } else {
+    clients.push({id:nextCid++,name,loc:document.getElementById('f-loc').value.trim()||'—',phone:document.getElementById('f-phone').value.trim()||'—',status:document.getElementById('f-status').value,amount:parseInt(document.getElementById('f-amount').value)||0,note:document.getElementById('f-note').value.trim(),date:new Date().toISOString().slice(0,10)});
+    toast('Klient dodany');
+  }
+  persist();closeModal('add-client-modal');renderStats();renderClients();
+}
+
+function saveLead(){
+  const name=document.getElementById('lf-name').value.trim();
+  if(!name){alert('Podaj imię i nazwisko');return;}
+  leads.push({id:nextLid++,name,phone:document.getElementById('lf-phone').value.trim()||'—',loc:document.getElementById('lf-loc').value.trim()||'—',clientId:parseInt(document.getElementById('lf-client').value),cost:parseInt(document.getElementById('lf-cost').value)||0,status:document.getElementById('lf-status').value,note:document.getElementById('lf-note').value.trim(),date:new Date().toISOString().slice(0,10)});
+  persist();closeModal('add-lead-modal');renderStats();renderLeads();toast('Lead dodany');
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+document.getElementById('detail-overlay').addEventListener('click',function(e){if(e.target===this)closeDetail();});
+document.getElementById('add-client-modal').addEventListener('click',function(e){if(e.target===this)closeModal('add-client-modal');});
+document.getElementById('add-lead-modal').addEventListener('click',function(e){if(e.target===this)closeModal('add-lead-modal');});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDetail();closeModal('add-client-modal');closeModal('add-lead-modal');}});
+
+renderStats();
+renderClients();
+</script>
+</body>
+</html>
